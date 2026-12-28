@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenLayer Claim Checker</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.55;color:#17202a}
+h1{line-height:1.15}label{display:block;font-weight:650;margin-top:18px}
+input,textarea{width:100%;box-sizing:border-box;padding:11px;margin-top:6px;border:1px solid #98a4b3;border-radius:8px;font:inherit}
+button{margin:18px 10px 0 0;padding:11px 16px;border:0;border-radius:8px;background:#111827;color:#fff;font:inherit;cursor:pointer}
+.card{background:#f4f6f8;border-radius:12px;padding:18px;margin-top:22px}code{word-break:break-all}pre{white-space:pre-wrap;background:#fff;padding:14px;border-radius:8px}
+a{color:#175cd3}
+</style>
+</head>
+<body>
+<h1>GenLayer Claim Checker</h1>
+<p>Submit a claim and a public source URL. The Intelligent Contract fetches the source, asks an LLM judge whether it supports the claim, and stores only a consensus verdict: <strong>SUPPORTED</strong>, <strong>UNSUPPORTED</strong>, or <strong>UNCLEAR</strong>.</p>
+<label>Claim<textarea id="claim" rows="3" placeholder="Example: GenLayer describes itself as the intelligence layer of the internet."></textarea></label>
+<label>Public source URL<input id="url" type="url" placeholder="https://example.org/article"></label>
+<label>Deployed contract address (optional)<input id="contract" placeholder="0x..."></label>
+<button id="prepare">Prepare contract calls</button>
+<button id="sample">Load sample</button>
+<div class="card">
+<h2>How to run it</h2>
+<ol>
+<li>Deploy <code>contracts/claim_checker.py</code> in <a href="https://studio.genlayer.com/run-debug">GenLayer Studio</a>.</li>
+<li>Call <code>submit_claim(claim, source_url)</code>.</li>
+<li>Call <code>verify_claim(your_address)</code>; validators fetch the page and agree on the verdict.</li>
+<li>Read <code>get_claim(your_address)</code> to see <code>claim|source_url|verdict</code>.</li>
+</ol>
+<pre id="out">Your prepared calls will appear here.</pre>
+</div>
+<p>Source code: <a href="https://github.com/abdulahazis71-creator/genlayer-claim-checker">github.com/abdulahazis71-creator/genlayer-claim-checker</a></p>
+<script>
+const $=id=>document.getElementById(id);
+$('sample').onclick=()=>{$('claim').value='GenLayer describes itself as the intelligence layer of the internet.';$('url').value='https://www.genlayer.com/';};
+$('prepare').onclick=()=>{
+ const claim=$('claim').value.trim(),url=$('url').value.trim(),contract=$('contract').value.trim();
+ if(!claim||!/^https?:\/\//.test(url)){$('out').textContent='Enter a claim and a valid http(s) source URL first.';return;}
+ $('out').textContent='submit_claim('+JSON.stringify(claim)+', '+JSON.stringify(url)+')\nthen verify_claim(<your address>)\nthen get_claim(<your address>)'+(contract?'\n\nContract: '+contract:'');
+};
+</script>
+</body>
+</html>
